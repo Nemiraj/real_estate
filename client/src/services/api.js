@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://treksbeproperties.com/api/';
 
 // Get auth token from localStorage
 const getToken = () => localStorage.getItem('token');
@@ -28,145 +28,78 @@ const apiRequest = async (endpoint, options = {}) => {
   return response.json();
 };
 
-// Authentication API
+//
+// 🔹 AUTH API (ONLY LOGIN FOR NOW – PHP BACKEND HAS LOGIN ONLY)
+//
 export const authApi = {
   login: async (email, password) => {
-    return apiRequest('/auth/login', {
+    return apiRequest('auth.php?action=login', {
       method: 'POST',
       body: JSON.stringify({ email, password })
     });
   },
 
   register: async (username, email, password) => {
-    return apiRequest('/auth/register', {
+    return apiRequest('auth.php?action=register', {
       method: 'POST',
       body: JSON.stringify({ username, email, password })
     });
   },
 
-  verifyToken: async () => {
-    const response = await apiRequest('/auth/verify');
-    return response.user;
+verifyToken: async () => {
+  return apiRequest('auth.php?action=verify');
+
   }
 };
 
-// Properties API
-// export const api = {
-//   // Properties
-//   getAllProperties: async (filters = {}) => {
-//     const params = new URLSearchParams();
-//     Object.keys(filters).forEach(key => {
-//       if (filters[key]) params.append(key, filters[key]);
-//     });
-//     return apiRequest(`/properties?${params}`);
-//   },
-
-//   getPropertyById: async (id) => {
-//     return apiRequest(`/properties/${id}`);
-//   },
-
-//   getPropertiesByCity: async (city) => {
-//     return apiRequest(`/properties/city/${city}`);
-//   },
-
-//   createProperty: async (propertyData) => {
-//     return apiRequest('/properties', {
-//       method: 'POST',
-//       body: JSON.stringify(propertyData)
-//     });
-//   },
-
-//   updateProperty: async (id, propertyData) => {
-//     return apiRequest(`/properties/${id}`, {
-//       method: 'PUT',
-//       body: JSON.stringify(propertyData)
-//     });
-//   },
-
-//   deleteProperty: async (id) => {
-//     return apiRequest(`/properties/${id}`, {
-//       method: 'DELETE'
-//     });
-//   },
-
-// getNewLaunches: async () => {
-//   return apiRequest("/new-launches");
-// },
-
-// getNewLaunchById: async (id) => {
-//   return apiRequest(`/new-launches/${id}`);
-// },
-// getPropertyById: async (id) => {
-//     try {
-//       const response = await axios.get(`${API_URL}/properties/${id}`);
-//       return response.data;
-//     } catch (error) {
-//       console.error("API Error:", error);
-//       throw error;
-//     }
-//   },
-
-//   // Enquiries
-//   createEnquiry: async (enquiryData) => {
-//     return apiRequest('/enquiries', {
-//       method: 'POST',
-//       body: JSON.stringify(enquiryData)
-//     });
-//   }
-// };
-
-// Properties API
+//
+// 🔹 MAIN API
+//
 export const api = {
-  // Properties
-  getAllProperties: async (filters = {}) => {
-    const params = new URLSearchParams();
-    Object.keys(filters).forEach(key => {
-      if (filters[key]) params.append(key, filters[key]);
-    });
-    return apiRequest(`/properties?${params}`);
-  },
 
-  // 👇 THIS WAS THE PROBLEM. KEEP ONLY THIS ONE.
-  getPropertyById: async (id) => {
-    return apiRequest(`/properties/${id}`);
-  },
+  // ---------------- PROPERTIES ----------------
 
-  getPropertiesByCity: async (city) => {
-    return apiRequest(`/properties/city/${city}`);
-  },
+  // GET ALL PROPERTIES
+ // ---------------- PROPERTIES ----------------
 
-  createProperty: async (propertyData) => {
-    return apiRequest('/properties', {
-      method: 'POST',
-      body: JSON.stringify(propertyData)
-    });
-  },
+// GET ALL PROPERTIES (with filters)
+getAllProperties: async (filters = {}) => {
+  // Build query string from filters
+  const params = new URLSearchParams();
 
-  updateProperty: async (id, propertyData) => {
-    return apiRequest(`/properties/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(propertyData)
-    });
-  },
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) params.append(key, value);
+  });
 
-  deleteProperty: async (id) => {
-    return apiRequest(`/properties/${id}`, {
-      method: 'DELETE'
-    });
-  },
+  const query = params.toString(); // type=villa&city=Mumbai...
 
-  // New Launches
+  return apiRequest(`properties.php${query ? `?${query}` : ''}`);
+},
+
+// GET PROPERTY BY ID (backend not separate, filter in frontend)
+getPropertyById: async (id) => {
+  const all = await apiRequest(`properties.php`);
+  return all.find(p => p.id == id);
+},
+
+
+  // ---------------- NEW LAUNCH ----------------
+
+  // PHP route: /api/newLaunch   (we matched React style)
   getNewLaunches: async () => {
-    return apiRequest("/new-launches");
+    return apiRequest("getNewLaunches.php");
   },
 
+  // Same logic for single item
   getNewLaunchById: async (id) => {
-    return apiRequest(`/new-launches/${id}`);
+    const all = await apiRequest("getNewLaunches.php");
+    return all.find(n => n.id == id);
   },
 
-  // Enquiries
+  // ---------------- ENQUIRIES ----------------
+
   createEnquiry: async (enquiryData) => {
-    return apiRequest('/enquiries', {
+    return apiRequest('enquiries.php', {
       method: 'POST',
       body: JSON.stringify(enquiryData)
     });

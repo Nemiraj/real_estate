@@ -3,7 +3,7 @@ import NewLaunchCard from "../NewLaunchCard";
 import { useNavigate } from "react-router-dom";
 
 
-const BACKEND_URL = "http://localhost:5000";
+const BACKEND_URL = "https://treksbeproperties.com";
 
 const FeaturedNewLaunches = () => {
   const [launches, setLaunches] = useState([]);
@@ -17,7 +17,7 @@ const FeaturedNewLaunches = () => {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${BACKEND_URL}/api/new-launches`);
+        const res = await fetch(`${BACKEND_URL}/api/getNewLaunches.php`);
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
 
         const data = await res.json();

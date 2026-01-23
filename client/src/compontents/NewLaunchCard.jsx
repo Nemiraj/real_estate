@@ -2,7 +2,7 @@ import { MapPin } from "lucide-react";
 import { motion } from "framer-motion";
 
 // Replace with your backend URL if needed
-const BACKEND_URL = "http://localhost:5000";
+const BACKEND_URL = "https://treksbeproperties.com/api";
 
 // Helper functions
 const formatImages = (images) => {

@@ -5,7 +5,7 @@ import { Bed, Bath, Square, MapPin, AlertCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from "framer-motion";
 import HomePlaceholder from '../assets/home-placeholder.png';
 
-const BACKEND_URL = 'http://localhost:5000';
+const BACKEND_URL = 'https://treksbeproperties.com/api/';
 
 const PropertiesList = () => {
   const [properties, setProperties] = useState([]);
@@ -100,7 +100,7 @@ const PropertiesList = () => {
 
     // Otherwise, point to the static uploads folder
     // Matches: app.use("/uploads", express.static("uploads"));
-    return `${BACKEND_URL}/uploads/${imageName}`;
+    return `${BACKEND_URL}uploads/${imageName}`;
   };
 
   const formatPrice = (price) => {

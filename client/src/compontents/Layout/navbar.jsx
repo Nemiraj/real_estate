@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, NavLink, useSearchParams } from "react-router-dom";
+import { Link, NavLink, useSearchParams, useNavigate } from "react-router-dom";
 import {
   Menu,
   X,
@@ -18,13 +18,12 @@ import logo from "../../assets/treksbe_logo.png";
 const Navbar = () => {
   const { user, login, signup, logout, isAuthenticated } = useAuth();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate(); // Added for programmatic navigation
   const activeStatus = searchParams.get("status");
 
   const [isOpen, setIsOpen] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [showSignup, setShowSignup] = useState(false);
-
-  // New state for the "Not Updated" popup
   const [showComingSoon, setShowComingSoon] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
@@ -73,7 +72,7 @@ const Navbar = () => {
     } else {
       setSignupForm((prev) => ({ ...prev, [name]: value }));
     }
-    setError(""); // Clear error on type
+    setError("");
   };
 
   const handleLogin = async (e) => {
@@ -131,12 +130,22 @@ const Navbar = () => {
   // Logic to handle Commercial links
   const handleLinkClick = (e, link) => {
     if (link.status === "commercial-sale" || link.status === "commercial-lease") {
-      e.preventDefault(); // Stop navigation
-      setIsOpen(false);   // Close mobile menu if open
-      setShowComingSoon(true); // Show the popup
-    } else {
-      // For other links, just close mobile menu (if open)
+      e.preventDefault();
       setIsOpen(false);
+      setShowComingSoon(true);
+    } else {
+      setIsOpen(false);
+    }
+  };
+
+  /**
+   * NEW HANDLER: Post Property Auth Check
+   */
+  const handlePostPropertyClick = () => {
+    if (isAuthenticated) {
+      navigate("/post-property");
+    } else {
+      setShowLogin(true);
     }
   };
 
@@ -163,7 +172,6 @@ const Navbar = () => {
   return (
     <>
       {/* ================= NAVBAR ================= */}
-      {/* Changed: Added bg-white/90 and backdrop-blur-md for glass effect, refined border */}
       <nav className="bg-white/90 backdrop-blur-md border-b border-gray-100 sticky top-0 z-[50] h-[72px] flex items-center transition-all">
         <div className="max-w-7xl mx-auto px-4 w-full flex items-center justify-between">
           <Link to="/">
@@ -181,7 +189,6 @@ const Navbar = () => {
                 key={link.name}
                 to={getLink(link)}
                 onClick={(e) => handleLinkClick(e, link)}
-                // Changed: From underline to pill-shaped hover effect
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                   isActive(link)
                     ? "bg-blue-50 text-[#0052A1]"
@@ -197,7 +204,6 @@ const Navbar = () => {
           <div className="hidden md:flex items-center space-x-3">
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
-                {/* Changed: Refined user badge style */}
                 <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 pl-2 pr-4 py-1.5 rounded-full">
                   <div className="bg-white p-1 rounded-full shadow-sm">
                     <User size={16} className="text-[#0052A1]" />
@@ -223,7 +229,6 @@ const Navbar = () => {
                 </button>
                 <button
                   onClick={() => setShowSignup(true)}
-                  // Changed: Softer shadow, refined border
                   className="border border-gray-200 text-gray-700 px-5 py-2 rounded-full font-semibold hover:border-[#0052A1] hover:text-[#0052A1] bg-white transition-all shadow-sm"
                 >
                   Sign Up
@@ -231,9 +236,9 @@ const Navbar = () => {
               </>
             )}
 
-            <Link
-              to="/post-property"
-              // Changed: Better shadow, gradient feel on hover
+            {/* Changed from Link to Button to check auth */}
+            <button
+              onClick={handlePostPropertyClick}
               className="bg-[#0052A1] text-white px-5 py-2.5 rounded-full flex items-center gap-2 hover:bg-[#004080] transition shadow-lg shadow-blue-900/20"
             >
               <Plus size={16} />
@@ -241,7 +246,7 @@ const Navbar = () => {
               <span className="bg-yellow-400 text-yellow-900 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase">
                 FREE
               </span>
-            </Link>
+            </button>
           </div>
 
           {/* MOBILE MENU TOGGLE */}
@@ -269,7 +274,6 @@ const Navbar = () => {
                   key={link.name}
                   to={getLink(link)}
                   onClick={(e) => handleLinkClick(e, link)}
-                  // Changed: Added hover background and rounded corners
                   className={`text-base font-medium px-4 py-3 rounded-xl transition-colors ${
                     isActive(link) 
                       ? "bg-blue-50 text-[#0052A1]" 
@@ -312,23 +316,25 @@ const Navbar = () => {
                 </button>
               )}
 
-              <Link
-                to="/post-property"
-                onClick={() => setIsOpen(false)}
+              {/* Mobile Post Property Button with auth check */}
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  handlePostPropertyClick();
+                }}
                 className="bg-[#0052A1] text-white text-center py-3.5 rounded-xl font-bold flex justify-center items-center gap-2 mt-2 shadow-lg shadow-blue-900/20"
               >
                 Post Property <span className="bg-yellow-400 text-yellow-900 text-xs px-1.5 py-0.5 rounded font-extrabold uppercase">FREE</span>
-              </Link>
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ================= COMING SOON / NOT UPDATED MODAL ================= */}
+      {/* ================= COMING SOON MODAL ================= */}
       <AnimatePresence>
         {showComingSoon && (
           <motion.div
-            // Changed: Darker overlay with blur
             className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4"
             initial="hidden"
             animate="visible"
@@ -337,7 +343,6 @@ const Navbar = () => {
             onClick={() => setShowComingSoon(false)}
           >
             <motion.div
-              // Changed: More rounded, cleaner shadow
               className="bg-white rounded-3xl w-full max-w-sm p-8 relative shadow-2xl flex flex-col items-center text-center border border-white/50"
               variants={modalVariants}
               onClick={(e) => e.stopPropagation()}
@@ -345,12 +350,10 @@ const Navbar = () => {
               <div className="bg-blue-50 p-4 rounded-full mb-5 text-[#0052A1]">
                 <AlertCircle size={40} />
               </div>
-              
               <h2 className="text-xl font-bold text-gray-900 mb-2">Coming Soon</h2>
               <p className="text-gray-500 mb-8 leading-relaxed">
                 This feature is not updated yet. Please check back later!
               </p>
-
               <button
                 onClick={() => setShowComingSoon(false)}
                 className="bg-[#0052A1] text-white px-8 py-3 rounded-xl font-semibold hover:bg-[#004080] transition shadow-lg shadow-blue-900/20 w-full"
@@ -399,7 +402,6 @@ const Navbar = () => {
               <form onSubmit={handleLogin} className="space-y-5">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email</label>
-                  {/* Changed: Input style to gray background */}
                   <input
                     type="email"
                     name="email"

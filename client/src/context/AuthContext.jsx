@@ -1,8 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authApi } from '../services/api';
 
-
-
 const AuthContext = createContext();
 
 export const useAuth = () => {
@@ -18,7 +16,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Check if user is logged in on mount
+  // 🔥 CHECK LOGIN ON REFRESH
   useEffect(() => {
     checkAuth();
   }, []);
@@ -26,25 +24,44 @@ export const AuthProvider = ({ children }) => {
   const checkAuth = async () => {
     try {
       const token = localStorage.getItem('token');
-      if (token) {
-        const userData = await authApi.verifyToken();
-        setUser(userData);
+
+      // No token = not logged in
+      if (!token) {
+        setLoading(false);
+        return;
       }
+
+      // 🔴 VERIFY TOKEN
+      const response = await authApi.verifyToken();
+
+      // 🔥 VERY IMPORTANT FIX HERE
+      // backend returns { user: {...} }
+      setUser(response.user);
+
     } catch (error) {
       console.error('Auth check failed:', error);
       localStorage.removeItem('token');
+      setUser(null);
     } finally {
       setLoading(false);
     }
   };
 
+  // 🔹 LOGIN
   const login = async (email, password) => {
     try {
       setError(null);
+
       const response = await authApi.login(email, password);
+
+      // SAVE TOKEN
       localStorage.setItem('token', response.token);
+
+      // SET USER
       setUser(response.user);
+
       return { success: true };
+
     } catch (error) {
       const errorMessage = error.message || 'Login failed. Please try again.';
       setError(errorMessage);
@@ -52,13 +69,18 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // 🔹 SIGNUP
   const signup = async (username, email, password) => {
     try {
       setError(null);
+
       const response = await authApi.register(username, email, password);
+
       localStorage.setItem('token', response.token);
       setUser(response.user);
+
       return { success: true };
+
     } catch (error) {
       const errorMessage = error.message || 'Signup failed. Please try again.';
       setError(errorMessage);
@@ -66,6 +88,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // 🔹 LOGOUT
   const logout = () => {
     localStorage.removeItem('token');
     setUser(null);
@@ -82,9 +105,9 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated: !!user
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
-
-
-
-
